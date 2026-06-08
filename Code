@@ -1,0 +1,130 @@
+import java.util.Scanner;
+import java.util.Random;
+
+public class WordleGame {
+    private static final String ANSI_RESET = "\u001B[0m";
+    private static final String ANSI_GREEN = "\u001B[32m";
+    private static final String ANSI_YELLOW = "\u001B[33m";
+    private static final String ANSI_GRAY = "\u001B[90m";
+
+    private static final String[] WORD_BANK = {
+        "ALBUM", "APPLE", "BEACH", "BREAD", "BRICK", "BRUSH", "CABLE", "CANDY", "CHAIR", "CHART",
+        "CHASE", "CHEST", "CHIEF", "CHILD", "CLASS", "CLOCK", "CLOUD", "COACH", "COAST", "CRASH",
+        "CREAM", "CRIME", "CROSS", "CROWD", "CROWN", "DANCE", "DEATH", "DEPTH", "DOUBT", "DREAM",
+        "DRESS", "DRINK", "DRIVE", "EARTH", "ENEMY", "ENTRY", "ERROR", "EVENT", "EXACT", "EXIST",
+        "EXTRA", "FAITH", "FAULT", "FIELD", "FIGHT", "FINAL", "FLAME", "FLASH", "FLEET", "FLOOR",
+        "FLUID", "FOCUS", "FORCE", "FRAME", "FRANK", "FRONT", "FRUIT", "GLASS", "GRANT", "GRASS",
+        "GREEN", "GROUP", "GUARD", "GUESS", "GUEST", "GUIDE", "HEART", "HEAVY", "HORSE", "HOTEL",
+        "HOUSE", "HUMAN", "IMAGE", "INDEX", "INNER", "INPUT", "ISSUE", "JOINT", "JUDGE", "JUICE",
+        "KNIFE", "LAYER", "LEVEL", "LIGHT", "LIMIT", "LOCAL", "LOGIC", "LUNCH", "MAJOR", "MARCH",
+        "MATCH", "METAL", "MODEL", "MONEY", "MONTH", "MOTOR", "MOUTH", "MUSIC", "NIGHT", "NOISE",
+        "NORTH", "NOVEL", "NURSE", "OFFER", "ORDER", "OTHER", "OWNER", "PANEL", "PAPER", "PARTY",
+        "PEACE", "PHASE", "PHONE", "PIECE", "PILOT", "PITCH", "PLACE", "PLAIN", "PLANE", "PLANT",
+        "PLATE", "POINT", "POUND", "POWER", "PRESS", "PRICE", "PRIDE", "PRIZE", "PROOF", "QUEEN",
+        "RADIO", "RANGE", "RATIO", "REPLY", "RIGHT", "RIVER", "ROUND", "ROUTE", "RUGBY", "SCALE",
+        "SCENE", "SCOPE", "SCORE", "SENSE", "SHAPE", "SHARE", "SHARK", "SHEEP", "SHEET", "SHIFT",
+        "SHIRT", "SHOCK", "SIGHT", "SKILL", "SLEEP", "SMILE", "SMITH", "SMOKE", "SOUND", "SOUTH",
+        "SPACE", "SPEED", "SPITE", "SPORT", "SQUAD", "STAFF", "STAGE", "START", "STATE", "STEAM",
+        "STEEL", "STOCK", "STONE", "STORE", "STUDY", "STUFF", "STYLE", "SUGAR", "TABLE", "TASTE",
+        "THEME", "THING", "THINK", "TITLE", "TOTAL", "TOUCH", "TOWER", "TRACK", "TRADE", "TRAIN",
+        "TREAT", "TREND", "TRIAL", "TRUST", "TRUTH", "UNCLE", "UNION", "UNITY", "VALUE", "VIDEO",
+        "VISIT", "VOICE", "WASTE", "WATCH", "WATER", "WHILE", "WHITE", "WHOLE", "WOMAN", "WORLD",
+        "WRONG", "YOUTH"
+    };
+    
+    private static final int MAX_ATTEMPTS = 6;
+    private static final int WORD_LENGTH = 5;
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
+        
+        String secretWord = WORD_BANK[random.nextInt(WORD_BANK.length)].toUpperCase();
+        
+        System.out.println("=======================================");
+        System.out.println("          WELCOME TO WORDLE!           ");
+        System.out.println("=======================================");
+        System.out.println("Guess the " + WORD_LENGTH + "-letter word. You have " + MAX_ATTEMPTS + " attempts.");
+        System.out.println("Feedback Guide:");
+        System.out.println("  " + ANSI_GREEN + "Green" + ANSI_RESET + "  = Correct letter, correct spot");
+        System.out.println("  " + ANSI_YELLOW + "Yellow" + ANSI_RESET + " = Correct letter, wrong spot");
+        System.out.println("  " + ANSI_GRAY + "Gray" + ANSI_RESET + "   = Letter not in the word");
+        System.out.println("");
+        System.out.println("Note: Switching to dark mode can make the colors easier to see!");
+        System.out.println("=======================================\n");
+
+        boolean won = false;
+
+        for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+            System.out.print("Attempt " + attempt + "/" + MAX_ATTEMPTS + " -> Enter your guess: ");
+            String guess = scanner.nextLine().trim().toUpperCase();
+
+            if (guess.length() != WORD_LENGTH) {
+                System.out.println("Invalid input! Word must be exactly " + WORD_LENGTH + " letters long.\n");
+                attempt--;
+                continue;
+            }
+
+            String feedback = getFeedback(secretWord, guess);
+            System.out.println("Result:    " + feedback + "\n");
+
+            if (guess.equals(secretWord)) {
+                won = true;
+                System.out.println("Congratulations! You guessed the word correctly in " + attempt + " attempts!");
+                break;
+            }
+        }
+
+        if (!won) {
+            System.out.println("Game Over! The correct word was: " + secretWord);
+        }
+        
+        scanner.close();
+    }
+
+    private static String getFeedback(String secret, String guess) {
+        char[] feedback = new char[WORD_LENGTH];
+        boolean[] secretUsed = new boolean[WORD_LENGTH];
+        boolean[] guessUsed = new boolean[WORD_LENGTH];
+
+        for (int i = 0; i < WORD_LENGTH; i++) {
+            if (guess.charAt(i) == secret.charAt(i)) {
+                feedback[i] = 'G';
+                secretUsed[i] = true;
+                guessUsed[i] = true;
+            }
+        }
+
+        for (int i = 0; i < WORD_LENGTH; i++) {
+            if (!guessUsed[i]) {
+                for (int j = 0; j < WORD_LENGTH; j++) {
+                    if (!secretUsed[j] && guess.charAt(i) == secret.charAt(j)) {
+                        feedback[i] = 'Y';
+                        secretUsed[j] = true;
+                        guessUsed[i] = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        for (int i = 0; i < WORD_LENGTH; i++) {
+            if (!guessUsed[i]) {
+                feedback[i] = 'X';
+            }
+        }
+
+        StringBuilder formattedFeedback = new StringBuilder();
+        for (int i = 0; i < WORD_LENGTH; i++) {
+            if (feedback[i] == 'G') {
+                formattedFeedback.append(ANSI_GREEN).append(guess.charAt(i)).append(ANSI_RESET);
+            } else if (feedback[i] == 'Y') {
+                formattedFeedback.append(ANSI_YELLOW).append(guess.charAt(i)).append(ANSI_RESET);
+            } else {
+                formattedFeedback.append(ANSI_GRAY).append(guess.charAt(i)).append(ANSI_RESET);
+            }
+        }
+        
+        return formattedFeedback.toString();
+    }
+}
